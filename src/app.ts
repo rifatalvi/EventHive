@@ -7,6 +7,7 @@ import express, {
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { authRoute } from "./modules/auth/auth.route.js";
+import { eventRoute } from "./modules/event/event.route.js";
 import errorHandler from "./middleware/error.middleware.js";
 import AppError from "./utils/AppError.js";
 
@@ -31,6 +32,7 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 app.use("/api/v1/auth", authRoute);
+app.use("/api/v1/events", eventRoute);
 
 app.use((req: Request, _res: Response, next: NextFunction) => {
   next(new AppError(404, `Route not found: ${req.originalUrl}`));
