@@ -6,6 +6,8 @@ import { bookingValidation } from "./booking.validation.js";
 
 const router = Router();
 
+router.get("/", authMiddleware.verifyToken, bookingController.getUserBookings);
+
 router.post(
   "/",
   authMiddleware.verifyToken,

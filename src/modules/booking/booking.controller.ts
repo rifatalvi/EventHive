@@ -37,7 +37,23 @@ const cancelBooking = async (req: Request, res: Response): Promise<void> => {
   });
 };
 
+const getUserBookings = async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) {
+    throw new AppError(401, "Authentication token is missing");
+  }
+
+  const bookings = await bookingService.getUserBookings(req.user.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Bookings retrieved successfully",
+    data: bookings,
+  });
+};
+
 export const bookingController = {
   createBooking,
+  getUserBookings,
   cancelBooking,
 };
