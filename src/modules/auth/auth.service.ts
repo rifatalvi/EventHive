@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
+import jwt, { type SignOptions } from "jsonwebtoken";
+import config from "../../config/index.js";
 import { pool } from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
-import { jwtHelper } from "../../utils/jwt.js";
 import type {
   ILoginPayload,
   ILoginResponse,
@@ -60,10 +61,20 @@ const login = async (payload: ILoginPayload): Promise<ILoginResponse> => {
     throw new AppError(401, "Invalid email or password");
   }
 
-  const token = jwtHelper.signToken({
+  if (!config.jwt_secret) {
+    throw new AppError(500, "JWT secret is not configured");
+  }
+
+  const jwtPayload = {
     id: user.id,
     role: user.role,
-  });
+  };
+
+  const options: SignOptions = {
+    expiresIn: config.jwt_expires_in as NonNullable<SignOptions["expiresIn"]>,
+  };
+
+  const token = jwt.sign(jwtPayload, config.jwt_secret, options);
 
   return {
     token,

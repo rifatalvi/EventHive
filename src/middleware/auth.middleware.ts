@@ -1,7 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import config from "../config/index.js";
+import { pool } from "../config/db.js";
 import type { UserRole } from "../modules/auth/auth.interface.js";
 import AppError from "../utils/AppError.js";
-import { jwtHelper } from "../utils/jwt.js";
 
 const extractToken = (header?: string): string | null => {
   if (!header) {
@@ -21,27 +23,53 @@ const extractToken = (header?: string): string | null => {
   return trimmed;
 };
 
-const verifyToken = (
+const verifyToken = async (
   req: Request,
   _res: Response,
   next: NextFunction,
-): void => {
+): Promise<void> => {
   const token = extractToken(req.headers.authorization);
   if (!token) {
     next(new AppError(401, "Authentication token is missing"));
     return;
   }
 
+  if (!config.jwt_secret) {
+    next(new AppError(500, "JWT secret is not configured"));
+    return;
+  }
+
+  let decoded: { id: number; role: UserRole };
   try {
-    req.user = jwtHelper.verifyToken(token);
-    next();
-  } catch (err) {
-    if (err instanceof AppError) {
-      next(err);
+    const raw = jwt.verify(token, config.jwt_secret);
+    if (
+      typeof raw !== "object" ||
+      raw === null ||
+      typeof raw.id !== "number" ||
+      (raw.role !== "attendee" && raw.role !== "organizer")
+    ) {
+      next(new AppError(401, "Invalid or expired token"));
       return;
     }
+    decoded = { id: raw.id, role: raw.role };
+  } catch {
     next(new AppError(401, "Invalid or expired token"));
+    return;
   }
+
+  const result = await pool.query<{ id: number; role: UserRole }>(
+    "SELECT id, role FROM users WHERE id = $1",
+    [decoded.id],
+  );
+
+  const user = result.rows[0];
+  if (!user) {
+    next(new AppError(401, "Invalid or expired token"));
+    return;
+  }
+
+  req.user = { id: user.id, role: user.role };
+  next();
 };
 
 const authorizeRoles =
