@@ -4,9 +4,9 @@ Event & Ticket Booking Platform backend built with Express 5, TypeScript (strict
 
 ## Links
 
-- **Live Deployment URL:** `<ADD_YOUR_RENDER_OR_VERCEL_URL>`
+- **Live Deployment URL:** `https://eventhive-vvsb.onrender.com/`
 - **GitHub Repository:** `https://github.com/rifatalvi/EventHive`
-- **Technical Interview Video:** `<ADD_YOUR_VIDEO_LINK>`
+- **Technical Interview Video:** `https://drive.google.com/drive/folders/1BV5_m5YyDqLELevIVquqA4xKUHkHJdR8?usp=sharing`
 
 ## Tech Stack
 
